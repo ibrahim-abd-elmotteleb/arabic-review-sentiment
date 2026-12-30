@@ -62,3 +62,10 @@ pytest
 | `subjectivity.py`, `embedding.py` | Language models |
 | `classifier.py`, `models/classifier.json` | Trained classifier and its threshold |
 | `notebooks/train_model.ipynb` | Training code (the dataset is not included) |
+
+## Limits
+
+- The subjectivity model was trained on news sentences, so it can mistake a complaint written as a plain
+  statement for a fact. For example, "تأخر الطلب ساعتين والاكل بارد" (the order was two hours late and the
+  food was cold) is rejected as "not an opinion".
+- Both language models read at most 512 tokens, so the end of a very long review is ignored.
