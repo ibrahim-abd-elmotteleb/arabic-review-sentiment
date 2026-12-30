@@ -1,34 +1,49 @@
-Arabic Sentiment Analysis for Company Reviews
-Overview
-This project implements a sentiment analysis model to predict the sentiment (positive or negative) of Arabic company reviews, with a focus on platforms like Talabat. Using logistic regression, the model processes Arabic text to provide insights into customer opinions, helping businesses understand user feedback. The project leverages natural language processing (NLP) techniques tailored for Arabic, including morphological analysis and tokenization.
+# Arabic review sentiment
 
-Features
-Sentiment classification of Arabic reviews using logistic regression.
+Tells whether an Arabic company review is positive or negative. Built by a team of four for the
+Digital Egypt Pioneers Initiative (DEPI), AWS Machine Learning track.
 
-Preprocessing of Arabic text with tools like qalsadi for morphological analysis.
+**Result:** 85% accuracy on the test set.
 
-Support for analyzing reviews from platforms like Talabat.
+[Demo video](demo/demo.mkv) · [Report](description/report.docx) ·
+[Slides](description/Arabic%20Sentiment%20Anlysis.pptx)
 
-A user-friendly web interface built with Flask and Streamlit, allowing users to input Arabic reviews and view sentiment analysis results in real-time.
+## How it works
 
-Built with Python and popular NLP libraries for robust text processing.
+1. **Clean:** normalize the Arabic text and remove stopwords, but keep negation words such as
+   "مش" and "لا".
+2. **Check that it is an opinion:** a subjectivity model (`GroNLP/mdebertav3-subjectivity-arabic`)
+   filters out plain facts.
+3. **Embed:** MARBERT, a language model for Arabic and its dialects, turns the text into a vector.
+4. **Classify:** logistic regression predicts positive or negative.
 
-Results
-The logistic regression model achieves 85% accuracy on a test set on Arabic review sentiment classification. It effectively handles the complexities of Arabic text, such as morphology and dialect variations.
+A Flask API serves the model, and a Streamlit page in Arabic calls it.
 
-Requirements
-python 3.9
-Create new environment using the following command
-$ conda create -n Arabic-sentiment python=3.9
-Activate the environment
-$ conda activate Arabic-sentiment
-(Optional) Setup you command line interface for better readability
-export PS1="\[\033[01;32m\]\u@\h:\w\n\[\033[00m\]\$"
-Installation
-Install the required packages
-$ pip install -r requirements.txt
-Run
-Run the flask server
-$ python app.py
-open another terminal in the same directory and Run the streamlit application
-$ streamlit run UI.py
+## Run it
+
+```bash
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Then, in a second terminal with the same environment:
+
+```bash
+streamlit run UI.py
+```
+
+On Windows, `run_app.bat` starts both once the packages are installed in `venv`. The first run
+downloads the two language models from Hugging Face.
+
+## Files
+
+| Path | Contents |
+| --- | --- |
+| `app.py` | Flask API with a `/predict` endpoint |
+| `UI.py` | Streamlit page |
+| `wrangle_utils.py` | Arabic text cleaning |
+| `subjectivity.py`, `embedding.py` | Language models |
+| `models/` | Trained classifier and decision threshold |
+| `notebooks/train_model.ipynb` | Training code (the dataset is not included) |
