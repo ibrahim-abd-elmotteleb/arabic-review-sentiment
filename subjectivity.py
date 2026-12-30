@@ -1,17 +1,24 @@
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+"""Tells opinions from plain facts."""
+
+from functools import cache
+
 import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-# Load model and tokenizer once (globally)
-model_name = "GroNLP/mdebertav3-subjectivity-arabic"
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-model = AutoModelForSequenceClassification.from_pretrained(model_name)
+MODEL_NAME = "GroNLP/mdebertav3-subjectivity-arabic"
+OBJECTIVE = 0  # the model's label for a plain fact
+FACT_THRESHOLD = 0.80
 
-def predict_subjectivity(text):
-    inputs = tokenizer(text, return_tensors="pt")
+
+@cache
+def load():
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    return tokenizer, AutoModelForSequenceClassification.from_pretrained(MODEL_NAME).eval()
+
+
+def is_fact(text: str) -> bool:
+    tokenizer, model = load()
+    inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
     with torch.no_grad():
-        outputs = model(**inputs)
-    logits = outputs.logits
-    probs = torch.nn.functional.softmax(logits, dim=1)
-    predicted_class = torch.argmax(probs, dim=1).item()
-    labels = {0: "Objective", 1: "Subjective"}
-    return labels[predicted_class], probs[0][predicted_class].item()
+        probabilities = model(**inputs).logits.softmax(dim=1)[0]
+    return probabilities[OBJECTIVE].item() >= FACT_THRESHOLD

@@ -1,24 +1,10 @@
 @echo off
-:: Change directory to the folder where this batch script is located
+rem Starts the API and the web page. Install the packages in the venv folder first (see README.md).
 cd /d "%~dp0"
-
-echo ===================================================
-echo   Starting Arabic Sentiment Analysis Application
-echo ===================================================
-
-:: Start Flask API Server
-echo [1/2] Starting Flask backend server in a new window...
-start "Arabic Sentiment Analysis - Flask API" cmd /k "venv\Scripts\python.exe app.py"
-
-:: Wait for Flask server to initialize
-echo Waiting for Flask server to initialize...
-timeout /t 5 /nobreak > nul
-
-:: Start Streamlit UI
-echo [2/2] Starting Streamlit frontend UI...
-venv\Scripts\streamlit.exe run UI.py
-
-echo.
-echo Application is running!
-echo You can close this window and the API window to stop the application.
-pause
+if not exist venv\Scripts\python.exe (
+    echo The venv folder is missing. Follow "Run it" in README.md first.
+    pause
+    exit /b 1
+)
+start "Arabic review sentiment API" cmd /k "venv\Scripts\python.exe app.py"
+venv\Scripts\python.exe -m streamlit run UI.py
